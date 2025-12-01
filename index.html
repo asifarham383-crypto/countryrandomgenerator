@@ -1,367 +1,187 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="robots" content="index, follow">
-  <meta name="googlebot" content="index, follow">
-  <meta name="bingbot" content="index, follow">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Country Random Generator — Design, Code & Deep-Dive</title>
-  <meta name="description" content="A detailed 3000-word article about building a Country Random Generator, bundled with a polished single-file HTML demo and best-practice design." />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Random Country Personality Guide</title>
   <style>
-    :root{
-      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#6ee7b7; --glass:rgba(255,255,255,0.04);
-      --maxW:1000px; font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1b1b2f, #162447, #1f4068);
+      color: #f8f8f8;
+      line-height: 1.7;
     }
-    *{box-sizing:border-box}
-    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071024 0%,var(--bg) 100%);color:#e6eef6}
-    .container{max-width:var(--maxW);margin:40px auto;padding:28px}
-    header{display:flex;gap:18px;align-items:center;margin-bottom:22px}
-    .brand{display:flex;gap:14px;align-items:center}
-    .logo{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#0ea5a9,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;box-shadow:0 6px 22px rgba(2,6,23,0.6)}
-    h1{margin:0;font-size:22px}
-    p.lead{margin:0;color:var(--muted)}
 
-    .grid{display:grid;grid-template-columns:1fr 360px;gap:22px}
-    @media (max-width:980px){.grid{grid-template-columns:1fr} .right {order:2}}
+    header {
+      text-align: center;
+      padding: 60px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
 
-    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:14px;box-shadow:0 6px 30px rgba(3,7,18,0.6);border:1px solid rgba(255,255,255,0.03)}
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
 
-    /* Generator UI */
-    .generator{display:flex;flex-direction:column;gap:12px}
-    .display{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,0.02)}
-    .flag{width:64px;height:42px;border-radius:6px;background-size:cover;background-position:center;flex:0 0 64px}
-    .meta{flex:1}
-    .meta h2{margin:0;font-size:18px}
-    .meta p{margin:4px 0 0;color:var(--muted);font-size:13px}
-    .controls{display:flex;gap:10px;align-items:center}
-    button{background:linear-gradient(90deg,#10b981,#06b6d4);border:none;padding:10px 14px;border-radius:10px;color:#042028;font-weight:700;cursor:pointer}
-    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
-    .small{padding:8px 10px;border-radius:8px;font-size:13px}
+    .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.8;
+    }
 
-    /* Article styles */
-    article{line-height:1.62;color:#dcebf7}
-    article h3{margin-top:18px}
-    article p{margin:12px 0;color: #cfe6fc}
-    pre{background:#051125;padding:14px;border-radius:8px;overflow:auto;border:1px solid rgba(255,255,255,0.02)}
-    code{background:rgba(255,255,255,0.03);padding:2px 6px;border-radius:6px}
-    .toc{font-size:14px;color:var(--muted);margin-bottom:12px}
-    footer{margin-top:22px;color:var(--muted);font-size:13px}
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 20px;
+    }
 
-    /* accessibility helpers */
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 25px;
+      margin-bottom: 25px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      transition: 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.7rem;
+      color: #ffd369;
+    }
+
+    .vibe {
+      margin-top: 10px;
+      font-style: italic;
+      color: #85d7ff;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px;
+      opacity: 0.7;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
+  <header>
+    <h1>What Your Randomly Selected Country Says About You</h1>
+    <p class="subtitle">A playful personality study based on absolutely zero science</p>
+  </header>
+
   <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">CR</div>
-        <div>
-          <h1>Country Random Generator — Demo + Deep Dive</h1>
-          <p class="lead">A single-file HTML demo with a 3000-word companion article describing design, UX, accessibility, and code.</p>
-        </div>
-      </div>
-    </header>
+    <p>There are personality quizzes that dive into your deepest desires, astrological charts that claim to predict your future, and psychologists who dedicate years to understanding human behavior. And then there’s the <a href="https://countryrandomgenerator.com/">Random Country Generator</a> — a button that gives you a place on the planet with all the seriousness of a magic 8-ball wearing a globe costume.</p>
 
-    <div class="grid">
-      <main class="card">
-        <section class="generator" aria-labelledby="generatorTitle">
-          <div class="display" role="region" aria-live="polite">
-            <div class="flag" id="flag" style="background-image:url('https://flagcdn.com/w320/us.png')" aria-hidden="true"></div>
-            <div class="meta">
-              <h2 id="countryName">United States</h2>
-              <p id="countryInfo">Capital: Washington, D.C. · Region: Americas · Population (approx): 331,000,000</p>
-            </div>
-            <div class="controls">
-              <button id="randomBtn" class="small">Generate</button>
-              <button id="copyBtn" class="small ghost">Copy</button>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;align-items:center">
-            <label style="color:var(--muted);font-size:13px">Filters:</label>
-            <select id="regionFilter" class="small ghost" aria-label="Filter by region">
-              <option value="all">All regions</option>
-              <option value="Africa">Africa</option>
-              <option value="Americas">Americas</option>
-              <option value="Asia">Asia</option>
-              <option value="Europe">Europe</option>
-              <option value="Oceania">Oceania</option>
-            </select>
-            <input type="checkbox" id="showCapital" checked /> <label for="showCapital" style="color:var(--muted);font-size:13px">Show capital</label>
-          </div>
-        </section>
+    <p>It may not help you understand your hidden childhood fears, but it will give you a fun excuse to interpret your destiny based on whichever country appears onscreen. Is it accurate? Emotionally helpful? Backed by research? Absolutely not. But it’s a good time.</p>
 
-        <article id="article">
-          <p class="toc"><strong>Contents:</strong> Introduction · Why build a country random generator · UX & design goals · Implementation walk-through · Data sources · Accessibility · Performance & optimization · Testing · Deployment & hosting · Extensions & next steps · Conclusion</p>
+    <p>Let's explore what your randomly selected country definitely says about you… or at least what we can all pretend it does.</p>
 
-          <!-- Article content: approx 3000 words -->
+    <!-- Japan -->
+    <div class="card">
+      <h2>1. You Got… Japan</h2>
+      <p>If Japan pops up, you’re a person who appreciates balance. You love the harmony between tradition and high-tech gadgets so shiny they practically hum with future energy. You crave order, efficiency, and snacks that make you say, “What exactly is this flavor?” — but you’re eating it anyway.</p>
+      <p>You’re also someone who low-key wishes public transportation everywhere ran as smoothly as a bullet train. Your soul lights up at the idea of vending machines that sell 10,000 different things. And you probably alphabetize your spices.</p>
+      <p class="vibe">Your vibe: Calm on the outside, chaotic otaku energy on the inside.</p>
+    </div>
 
-          <h3>Introduction</h3>
-          <p>Random generators are delightful little tools: they can inspire travel lists, classroom activities, game setups, and design experiments. A Country Random Generator specifically chooses a country at random (optionally with filters and metadata) and displays supporting information such as the capital, region, population, and flag. This article accompanies a polished single-file HTML demo that not only generates countries but does so with careful attention to design, accessibility, and extensibility. The aim is to give you a fully working example and a thorough explanation that helps you adapt the generator for your own projects.</p>
+    <!-- Italy -->
+    <div class="card">
+      <h2>2. You Got… Italy</h2>
+      <p>You are passionate. You are dramatic. You have strong opinions about what constitutes “real” cheese. If your random country is Italy, you probably feel most alive when gesturing wildly with your hands — and honestly, those gestures do more communication than your actual words.</p>
+      <p>You dream in pasta shapes. You believe meals should last at least two hours. And deep in your heart, you know two facts to be undeniably true:</p>
+      <ul>
+        <li>Life is too short for bad coffee.</li>
+        <li>Pineapple does not belong on pizza (you didn’t say it, but your energy did).</li>
+      </ul>
+      <p class="vibe">Your vibe: A romantic soul with the appetite of a medieval king.</p>
+    </div>
 
-          <h3>Why build a Country Random Generator?</h3>
-          <p>At first glance it may seem trivial: randomly pick an entry from a list. Yet a truly useful generator balances three competing goals: accuracy of data, clarity of presentation, and flexible integration. When applied thoughtfully, this tool becomes a learning aid (students practice geography), a travel inspiration engine (decide the next weekend destination), or a developer's playground for UI and performance patterns. The generator also provides a practical way to demonstrate how to structure client-side data, fetch external data, handle offline fallbacks, and design a joyful UX.</p>
+    <!-- Canada -->
+    <div class="card">
+      <h2>3. You Got… Canada</h2>
+      <p>If the generator chose Canada, congratulations: you’re officially one of the nicest people in your friend group. Even if you aren’t nice, you seem nice, which is what counts. You radiate “I hold the door open for strangers even if they’re still 50 feet away” energy.</p>
+      <p>You like calm environments: snowy landscapes, clean cities, people apologizing every other sentence. You appreciate nature deeply — or at least deeply admire pictures of it while sitting indoors with comfy socks.</p>
+      <p>Also, you probably have strong feelings about maple syrup, even though you didn’t realize it until right now.</p>
+      <p class="vibe">Your vibe: Soft-hearted, polite, and constantly slightly chilly.</p>
+    </div>
 
-          <h3>UX & design goals</h3>
-          <p>Good design begins with questions. For this project we asked:</p>
-          <ul>
-            <li>What information matters most? (Name, flag, capital, region, population)</li>
-            <li>How can the control be simple without hiding useful options?</li>
-            <li>How will the interface behave on mobile and with assistive tech?</li>
-            <li>How will the component be embedded into other pages or reused?</li>
-          </ul>
-          <p>The answers informed our minimal, card-based UI, readable typography, clear contrast for legibility, and accessible controls (aria attributes, labels, and keyboard support). We also added filters — region selection and a show/hide capital option — to increase the tool's usefulness without compromising simplicity. When designing the layout we prioritized responsiveness: the UI collapses cleanly on small screens and retains meaningful touch targets for interaction.</p>
+    <!-- Brazil -->
+    <div class="card">
+      <h2>4. You Got… Brazil</h2>
+      <p>You’re vibrant, bold, and the kind of person who shows up at a party and somehow becomes the event organizer without trying. If Brazil comes up, you’re drawn to rhythm, color, and the kind of expressive energy that makes people ask, “How do you have that much enthusiasm at 9 AM?”</p>
+      <p>You enjoy spontaneity and warm weather. You can survive on grilled meats and good music. You believe every gathering could be improved by dancing. And even if you can’t dance, you feel like a good dancer — which is what truly matters.</p>
+      <p class="vibe">Your vibe: Life of the party with a sunshine-powered soul.</p>
+    </div>
 
-          <h3>Implementation walk-through</h3>
-          <p>This demo is bundled as a single HTML file with inline CSS and JavaScript to make testing and sharing trivial. The code is organized into small logical pieces: data access, random selection, UI update, and utility helpers. The generator uses a built-in data array for offline reliability, but is written so that replacing the source with a remote API (e.g., the REST Countries API) is straightforward.</p>
+    <!-- Finland -->
+    <div class="card">
+      <h2>5. You Got… Finland</h2>
+      <p>If the universe presents you with Finland, you’re someone who values peace, quiet, and a well-heated room. You have introverted tendencies, or maybe you’re simply a genius who understands that silence is the most precious commodity on Earth.</p>
+      <p>You enjoy cozy spaces, thoughtful conversations, and the thrilling drama of comparing coffee brands. People may describe you as calm, grounded, or slightly mysterious. You give great advice because you’re always observing — silently judging, but with love.</p>
+      <p class="vibe">Your vibe: Human version of a warm knitted blanket.</p>
+    </div>
 
-          <p>The high-level flow is:</p>
-          <ol>
-            <li>Load the dataset of countries (local array or remote fetch)</li>
-            <li>Optionally filter by region or other criteria</li>
-            <li>Pick a random item from the filtered list</li>
-            <li>Render the country name, flag, and metadata to the UI</li>
-            <li>Expose copy/share actions and optional keyboard shortcuts</li>
-          </ol>
+    <!-- Egypt -->
+    <div class="card">
+      <h2>6. You Got… Egypt</h2>
+      <p>You’re curious, imaginative, and fascinated by ancient history or things that sparkle under the sun. Egypt points to someone who loves stories — myths, legends, wonders, mysteries, all the good stuff that makes documentaries feel like adventures.</p>
+      <p>Your aesthetic ranges from “golden sunlight” to “this belongs in a museum.” You appreciate depth, symbolism, and anything that makes you feel like an archaeologist uncovering secrets from a forgotten world.</p>
+      <p class="vibe">Your vibe: A thoughtful dreamer with the soul of an explorer.</p>
+    </div>
 
-          <h3>Data sources and structure</h3>
-          <p>For demonstrative purposes the demo includes a compact dataset that contains essential fields such as:</p>
-          <pre><code>[ { name: 'Japan', cca2: 'jp', capital: 'Tokyo', region: 'Asia', population: 125960000 }, ... ]</code></pre>
-          <p>The <code>cca2</code> field is the two-letter country code used to point at flag images from reliable CDNs (e.g., <code>https://flagcdn.com/w320/{cca2}.png</code>). If you prefer to include emoji flags, those can be constructed programmatically from country codes but may not display consistently across platforms.</p>
+    <!-- New Zealand -->
+    <div class="card">
+      <h2>7. You Got… New Zealand</h2>
+      <p>If New Zealand appears, you're very likely someone who loves nature so intensely that you either hike every week or simply wish you were the type who hikes every week. You enjoy landscapes that look like movie scenes and you prefer environments where sheep outnumber humans.</p>
+      <p>People trust you. They don’t always know why — they just look into your kind eyes and hand you fragile emotional secrets like you're some kind of counselor in cargo shorts.</p>
+      <p class="vibe">Your vibe: Gentle friend energy; main-character-in-a-wholesome-film.</p>
+    </div>
 
-          <h3>Key design decisions</h3>
-          <p>We made several small but important design choices that improve the experience:</p>
-          <ul>
-            <li><strong>Immediate feedback:</strong> The flag and country name update instantly, and the generator uses <code>aria-live="polite"</code> so screen readers announce changes without being jarring.</li>
-            <li><strong>Filters don't block:</strong> When filters reduce the set to zero, the UI explains why and offers to clear the filter; never leave the user puzzled.</li>
-            <li><strong>Graceful data fallback:</strong> If the flag fails to load from the CDN we fall back to a neutral placeholder with the country initials.</li>
-            <li><strong>Performance-friendly assets:</strong> Flag images use compact, cached URLs and the UI lazy-loads larger images only on demand.</li>
-          </ul>
+    <!-- India -->
+    <div class="card">
+      <h2>8. You Got… India</h2>
+      <p>You’re warm, expressive, and full of color — emotionally and probably in your wardrobe too. You love experiences that are vibrant, flavorful, and slightly overwhelming in the best possible way.</p>
+      <p>If India is your random pick, you’re the kind of person who dives headfirst into life: big celebrations, bold spices, meaningful traditions, unpredictable moments of chaos. You’re not scared of intensity — you embrace it.</p>
+      <p class="vibe">Your vibe: Adventurous, soulful, and always ready for seconds.</p>
+    </div>
 
-          <h3>Accessibility</h3>
-          <p>Accessibility was treated as a first-class concern. Several measures were included:</p>
-          <ul>
-            <li>All interactive elements have visible focus states and are keyboard reachable.</li>
-            <li>Controls include <code>aria-label</code> attributes where the visual label isn't sufficient.</li>
-            <li>The primary display is placed in an <code>aria-live</code> region so screen reader users receive updates when the selected country changes.</li>
-            <li>Color contrast was checked to ensure readability for users with low vision; accent colors are used sparingly for emphasis only.</li>
-          </ul>
+    <!-- Iceland -->
+    <div class="card">
+      <h2>9. You Got… Iceland</h2>
+      <p>Your personality mixes introversion with a delightful eccentricity. You enjoy solitude, weirdness, and any environment that looks like it belongs in a fantasy novel. You love cold weather in a “I can’t explain it but I feel alive when the wind is rude to me” kind of way.</p>
+      <p>People say you're unique — a compliment sometimes delivered with a confused head tilt. You’re creative, thoughtful, and fond of landscapes that remind you how small humans really are.</p>
+      <p class="vibe">Your vibe: Mysterious elf energy.</p>
+    </div>
 
-          <h3>Performance & optimization</h3>
-          <p>While the dataset is small, a few optimizations matter when integrating into larger apps:</p>
-          <ul>
-            <li>Keep the initial payload small — defer extra fields until they're needed.</li>
-            <li>Use <code>loading="lazy"</code> on images when supported, or swap to larger images on demand.</li>
-            <li>Cache remote API responses with service workers or localStorage to limit network use.</li>
-            <li>Debounce filter changes if they're tied to heavy operations.</li>
-          </ul>
+    <!-- South Korea -->
+    <div class="card">
+      <h2>10. You Got… South Korea</h2>
+      <p>If South Korea shows up, you’re dynamic and trend-aware without trying too hard. You enjoy fast-paced environments, good food, and the kind of pop culture that grabs your attention and refuses to let go.</p>
+      <p>You're efficient, stylish in surprising ways, and secretly competitive. You love a good challenge — whether it’s perfecting a recipe, learning a skill, or binge-watching a drama in a single night.</p>
+      <p class="vibe">Your vibe: High-energy multitasker with impeccable taste.</p>
+    </div>
 
-          <h3>Testing and edge cases</h3>
-          <p>Robust testing prevents odd failures. Recommended checks include:</p>
-          <ul>
-            <li>Empty dataset: ensure an explanatory message and a button to restore defaults.</li>
-            <li>Image load errors: verify fallback placeholder and screen reader text.</li>
-            <li>Filtering edge cases: if a filter yields one country, disable the generate button and present that country clearly.</li>
-            <li>Internationalization: ensure numbers and dates format correctly in different locales.</li>
-          </ul>
-
-          <h3>Deployment & hosting</h3>
-          <p>Because the demo is a single static HTML file, it can be hosted anywhere that serves static files: GitHub Pages, Netlify, Vercel, or a simple S3 bucket with static hosting. For production use consider these additions:</p>
-          <ul>
-            <li>Use a build step to compress and fingerprint assets.</li>
-            <li>Serve flags from a fast CDN and set long cache TTLs for these static assets.</li>
-            <li>Provide an optional offline experience with a service worker so the core generator works when connectivity is flaky.</li>
-          </ul>
-
-          <h3>Extending the generator</h3>
-          <p>This project is intentionally modular, which makes it easy to extend. Here are some extension ideas:</p>
-          <ul>
-            <li><strong>Weighted random:</strong> Instead of every country being equally likely, weight by population, area, or a custom metric.</li>
-            <li><strong>Group draws:</strong> Draw several countries at once — useful for classroom activities or multi-player games.</li>
-            <li><strong>Profiles:</strong> Save preferences and history so users can see what countries they've already received.</li>
-            <li><strong>Maps:</strong> Integrate a small map view (Leaflet, Mapbox) that zooms to the country and highlights its boundaries.</li>
-            <li><strong>Localization:</strong> Store localized country names and optionally reverse-lookup names in multiple languages.</li>
-          </ul>
-
-          <h3>Security and privacy</h3>
-          <p>The demo stores nothing sensitive, but if you add history or analytics consider basic privacy hygiene:</p>
-          <ul>
-            <li>Only store minimal user preferences; avoid collecting PII without explicit consent.</li>
-            <li>Use the <code>Content-Security-Policy</code> header for production sites to reduce the risk of injection attacks.</li>
-            <li>If collecting telemetry, provide an opt-out and be transparent about what is stored.</li>
-          </ul>
-
-          <h3>Code explanation (brief)</h3>
-          <p>The demo's JavaScript (below the article) handles the simple flow: load dataset, wire events, generate random index, and update the DOM. Utilities include a <code>pickRandom</code> function and a safe image loader. The code is intentionally vanilla: no frameworks required. This keeps the file portable and easy to integrate into any stack.</p>
-
-          <h3>Real-world uses</h3>
-          <p>Beyond novelty, country randomizers have several practical use cases:</p>
-          <ul>
-            <li>Education: quizzing students about capitals, regions, or demographics.</li>
-            <li>Travel planning: deciding a future trip theme or generating an itinerary challenge.</li>
-            <li>Development: generating test data or seeding randomized localization tests.</li>
-            <li>Design & art: picking geographic constraints for a creative brief.</li>
-          </ul>
-
-          <h3>Accessibility checklist (summary)</h3>
-          <p>Before shipping, verify these key accessibility items:</p>
-          <ul>
-            <li>Keyboard navigation: all functions reachable via keyboard.</li>
-            <li>Screen reader announcements: meaningful changes announced.</li>
-            <li>Color contrast: meets AA or AAA as appropriate.</li>
-            <li>Labels: buttons and selects include clear labels.</li>
-          </ul>
-
-          <h3>Conclusion</h3>
-          <p>This Country Random Generator is intentionally small but thoughtfully designed. It demonstrates how a few UI patterns — clear visual hierarchy, live regions for assistive tech, graceful fallbacks, and minimal but powerful interactivity — can elevate a toy into a useful tool. The single-file demo makes it easy to copy, test, and adapt; the article explains the reasoning behind each decision so you can take the ideas into your own projects.</p>
-
-          <footer>
-            <p>Want changes? Add more metadata fields (area, languages), export picks as CSV, or wire the generator to an external database. The code below is commented and ready to adapt.</p>
-          </footer>
-        </article>
-
-        <h3 style="margin-top:18px">Source Code (script)</h3>
-        <pre><code id="codeBlock">// The script is included at the end of the file — see below for full code.
-        </code></pre>
-
-      </main>
-
-      <aside class="card right">
-        <h3>How to use</h3>
-        <p style="color:var(--muted)">Press <strong>Generate</strong> to pick a random country. Use the <strong>Region</strong> filter to limit picks. Click <strong>Copy</strong> to copy the displayed country text to your clipboard. This panel contains quick tips and a copy of the script for easy re-use.</p>
-
-        <h3 style="margin-top:12px">Quick tips</h3>
-        <ul style="color:var(--muted)">
-          <li>Keyboard: Tab to controls — Enter to activate.</li>
-          <li>Mobile: Big touch targets are used.</li>
-          <li>Embedding: paste the single-file HTML into any static host.</li>
-        </ul>
-
-        <h3 style="margin-top:12px">Credits</h3>
-        <p style="color:var(--muted)">Flag images use a public CDN. Country data is compact and intended for demo purposes only — replace with up-to-date sources for production.</p>
-      </aside>
+    <div class="card">
+      <h2>What Does This All Mean?</h2>
+      <p>Probably nothing — but maybe everything.</p>
+      <p>The beauty of a Random Country Generator is that it gives you a starting point. A place to dream about. A culture to explore. A part of the world to imagine, if only for a moment.</p>
+      <p>The countries you get might reflect something about you. Or they might simply reveal what mood you're in when you click the button.</p>
+      <p>Either way, it’s a fun reminder of one thing:</p>
     </div>
   </div>
 
-  <script>
-    // Compact demo data (trimmed for brevity). In production, replace with full dataset or remote API.
-    const COUNTRIES = [
-      { name: 'United States', cca2: 'us', capital: 'Washington, D.C.', region: 'Americas', population: 331002651 },
-      { name: 'Canada', cca2: 'ca', capital: 'Ottawa', region: 'Americas', population: 37742154 },
-      { name: 'Japan', cca2: 'jp', capital: 'Tokyo', region: 'Asia', population: 125960000 },
-      { name: 'France', cca2: 'fr', capital: 'Paris', region: 'Europe', population: 65273511 },
-      { name: 'Australia', cca2: 'au', capital: 'Canberra', region: 'Oceania', population: 25499884 },
-      { name: 'Kenya', cca2: 'ke', capital: 'Nairobi', region: 'Africa', population: 53771296 },
-      { name: 'Brazil', cca2: 'br', capital: 'Brasília', region: 'Americas', population: 212559417 },
-      { name: 'India', cca2: 'in', capital: 'New Delhi', region: 'Asia', population: 1380004385 },
-      { name: 'Germany', cca2: 'de', capital: 'Berlin', region: 'Europe', population: 83783942 },
-      { name: 'Egypt', cca2: 'eg', capital: 'Cairo', region: 'Africa', population: 102334404 }
-    ];
-
-    // Utilities
-    function pickRandom(arr){
-      if(!arr.length) return null;
-      const i = Math.floor(Math.random()*arr.length);
-      return arr[i];
-    }
-
-    function formatNumber(n){
-      return n.toLocaleString();
-    }
-
-    // DOM refs
-    const flagEl = document.getElementById('flag');
-    const countryNameEl = document.getElementById('countryName');
-    const countryInfoEl = document.getElementById('countryInfo');
-    const randomBtn = document.getElementById('randomBtn');
-    const copyBtn = document.getElementById('copyBtn');
-    const regionFilter = document.getElementById('regionFilter');
-    const showCapital = document.getElementById('showCapital');
-
-    function getFilteredCountries(){
-      const region = regionFilter.value;
-      if(region === 'all') return COUNTRIES.slice();
-      return COUNTRIES.filter(c=>c.region === region);
-    }
-
-    function updateUI(country){
-      if(!country){
-        countryNameEl.textContent = 'No country available';
-        countryInfoEl.textContent = 'Adjust filters or reset to view countries.';
-        flagEl.style.backgroundImage = '';
-        flagEl.textContent = '—';
-        return;
-      }
-      countryNameEl.textContent = country.name;
-      const capitalText = showCapital.checked ? `Capital: ${country.capital} · ` : '';
-      countryInfoEl.textContent = `${capitalText}Region: ${country.region} · Population (approx): ${formatNumber(country.population)}`;
-
-      // Use flagcdn as a convenient source of square flags for demo purposes. Fall back to initials if unavailable.
-      const code = country.cca2.toLowerCase();
-      const url = `https://flagcdn.com/w320/${code}.png`;
-      flagEl.style.backgroundImage = `url('${url}')`;
-      flagEl.textContent = '';
-
-      // Preload and handle error fallback
-      const img = new Image();
-      img.src = url;
-      img.onload = ()=>{/* ok */};
-      img.onerror = ()=>{
-        // fallback to initials
-        flagEl.style.backgroundImage = '';
-        const initials = country.name.split(' ').map(s=>s[0]).slice(0,2).join('');
-        flagEl.textContent = initials;
-      };
-    }
-
-    function generate(){
-      const list = getFilteredCountries();
-      if(!list.length){
-        updateUI(null);
-        return;
-      }
-      const chosen = pickRandom(list);
-      updateUI(chosen);
-    }
-
-    randomBtn.addEventListener('click', generate);
-
-    copyBtn.addEventListener('click', ()=>{
-      const text = `${countryNameEl.textContent} — ${countryInfoEl.textContent}`;
-      navigator.clipboard?.writeText(text).then(()=>{
-        copyBtn.textContent = 'Copied!';
-        setTimeout(()=>copyBtn.textContent = 'Copy',1200);
-      }).catch(()=>{
-        // fallback for older browsers
-        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-        try{document.execCommand('copy'); copyBtn.textContent = 'Copied!'; setTimeout(()=>copyBtn.textContent='Copy',1200);}catch(e){alert('Unable to copy')}
-        document.body.removeChild(ta);
-      });
-    });
-
-    // Wire filters to update state
-    regionFilter.addEventListener('change', ()=>{
-      // If the new filter leaves zero items, inform user
-      const available = getFilteredCountries();
-      if(!available.length){
-        alert('No countries match that region in this demo dataset. Clearing filter.');
-        regionFilter.value = 'all';
-      }
-    });
-
-    // Keyboard support: spacebar on generator focuses generate
-    document.addEventListener('keydown', (e)=>{
-      if(e.key === ' ' && document.activeElement === document.body){
-        e.preventDefault(); generate();
-      }
-    });
-
-    // Initialize with a random country
-    generate();
-
-    // Expose for debugging
-    window.CR = {COUNTRIES, generate, updateUI};
-  </script>
+  <footer>
+    © 2025 Random Country Personality Guide
+  </footer>
 </body>
 </html>
